@@ -1,8 +1,8 @@
 {
-  "event": "",
-  "budget": "",
-  "date": "",
-  "place": "",
+  "event": { "ru": "Новый год 2027", "uk": "Новий рік 2027" },
+  "budget": "до 1000 грн",
+  "date": { "ru": "Будет известно позже", "uk": "Буде відомо пізніше" },
+  "place": { "ru": "Будет известно позже", "uk": "Буде відомо пізніше" },
   "note": "",
   "wishlist": "https://docs.google.com/spreadsheets/d/1YydeP1KNJMxWZ4qKU4v539YyYyMjQ88dHjTHDE4LY_s/edit?usp=sharing"
 }
