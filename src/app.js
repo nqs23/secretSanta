@@ -431,7 +431,8 @@
       const tag = $('#tag');
       setTimeout(() => {
         tag.hidden = false;
-        requestAnimationFrame(() => requestAnimationFrame(() => tag.classList.add('on')));
+        void tag.offsetWidth; // принудительная перерисовка, чтобы сработал переход (без rAF — работает и в фоновой вкладке)
+        tag.classList.add('on');
       }, reduced() ? 0 : 420);
     };
     if (reduced()) { finish(); return; }
