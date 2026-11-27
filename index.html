@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e4a33">
+<meta property="og:title" content="Тайный Санта · Таємний Санта">
+<meta property="og:description" content="Открой и узнай, кому ты даришь подарок · Відкрий і дізнайся, кому ти даруєш подарунок">
+<title>Тайный Санта</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='13' width='22' height='16' rx='2' fill='%23d22a3d'/%3E%3Crect x='3' y='9' width='26' height='6' rx='2' fill='%23e23447'/%3E%3Crect x='14' y='9' width='4' height='20' fill='%23f3b53f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тёплый семейный праздник, понятный и бабушке, и племяннику
+   IDEA: подарочная бирка на ленте — у каждого своя, подписанная только ему
+   PICTURE: большая коробка с бантом: подпрыгивает, открывается и выпускает бирку с именем
+   COLOUR and TYPE: хвойный зелёный, клюквенный красный, золото ленты; Unbounded + Rubik
+   LAYOUT: организатор — одна колонка из трёх шагов; участник — коробка в центре экрана */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07150e);--ink:light-dark(#0f2219,#eef3ef);--mute:light-dark(#4d6157,#a7b9af);--line:light-dark(#d6e3db,#23402f);--field:light-dark(#ffffff,#0c1f15);--soft:light-dark(#eef6f1,#0f281b);--pine:#0e4a33;--red:#d22a3d;--red2:#a51d2e;--gold:#f3b53f;--okc:light-dark(#0e6b45,#7fd6a8);--errc:light-dark(#b3192c,#ff8a96)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,.big,.name-big,.brand{font-family:Unbounded,Rubik,system-ui,sans-serif}
+h1{font-size:clamp(30px,6.5vw,50px);line-height:1.06;margin:0 0 14px;text-wrap:balance;font-weight:800}
+h2{font-size:20px;line-height:1.25;margin:0 0 6px;font-weight:600;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h3{font-size:17px;margin:26px 0 4px;font-weight:600}
+a{color:inherit}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+pre{background:var(--soft);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:10px 0 0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:720px;margin:0 auto}
+.snow{background-color:var(--pine);background-image:radial-gradient(circle at 20% 30%,#ffffff40 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,#ffffff30 0 1.5px,transparent 2.5px),radial-gradient(circle at 45% 85%,#ffffff35 0 2.5px,transparent 3.5px),radial-gradient(circle at 90% 15%,#ffffff28 0 1.5px,transparent 2.5px);background-size:120px 120px,90px 90px,160px 160px,70px 70px;color:#fff}
+.top{border-bottom:10px solid var(--red);position:relative}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:repeating-linear-gradient(90deg,transparent 0 46px,var(--gold) 46px 58px)}
+.top .lead{margin:0;max-width:56ch;font-size:17px;color:#e2efe7}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:clamp(18px,4vw,34px)}
+.brand{font-size:14px;font-weight:600;color:var(--gold);letter-spacing:.01em}
+.lang{display:inline-flex;border:1.5px solid #ffffff55;border-radius:99px;padding:3px}
+.lang button{font:inherit;font-size:14px;font-weight:600;min-height:36px;min-width:46px;border:0;border-radius:99px;background:none;color:#fff;cursor:pointer}
+.lang button[aria-pressed=true]{background:#fff;color:var(--pine)}
+section{padding:28px 0;border-top:1px solid var(--line)}
+section:first-child{border-top:0;padding-top:4px}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-size:14px;flex:none}
+.hint{color:var(--mute);margin:0 0 16px;font-size:15px}
+label{display:block;font-size:14px;font-weight:500;color:var(--mute)}
+input[type=text],textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)}
+textarea{resize:vertical;min-height:110px}
+input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visible,.file:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.btn{font:inherit;font-size:15px;font-weight:500;min-height:44px;padding:10px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--pine)}
+.btn:disabled{opacity:.6;cursor:progress}
+.primary{background:var(--red);border-color:var(--red);color:#fff}
+.primary:hover{background:var(--red2);border-color:var(--red2)}
+.ghost{background:none}
+.big{width:100%;min-height:56px;font-size:16px;font-weight:600}
+.done{background:var(--pine);border-color:var(--pine);color:#fff}
+details summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"+";display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);font-size:18px;line-height:1;flex:none}
+details[open]>summary::before{content:"−"}
+.rules{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:0 0 16px;padding:16px 18px;border-radius:12px;background:var(--soft)}
+.rules dt{color:var(--mute);font-size:14px;padding-top:1px}
+.rules dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.rules dd a{color:var(--okc)}
+.imp{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.imp details{flex:1 1 260px}
+.imp details[open]{flex-basis:100%}
+.imp details .btn{margin-top:10px}
+.msg{margin:10px 0 0;font-size:15px;min-height:1em}
+.msg.ok,.ok{color:var(--okc)}
+.err,.msg.err{color:var(--errc);font-weight:500}
+.add{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:18px}
+#list,#links{list-style:none;margin:16px 0 0;padding:0}
+#list li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+#list li .n{flex:1;font-weight:500;overflow-wrap:anywhere}
+#list li.dup .n{color:var(--errc)}
+#list li.dup .n::after{content:" ●";font-size:12px}
+#list .empty{color:var(--mute);padding:14px 0;font-size:15px}
+#list .fam{width:140px;flex:none;min-height:40px;margin:0;padding:6px 10px;font-size:15px}
+#list .fam:not(:placeholder-shown){background:var(--soft);border-color:transparent}
+.chip{font-size:13px;font-weight:500;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--mute);white-space:nowrap;font-family:Rubik,system-ui,sans-serif}
+.x{min-height:44px;min-width:44px;padding:0;border:0;background:none;color:var(--mute);font-size:24px;line-height:1;cursor:pointer;border-radius:8px}
+.x:hover{color:var(--red)}
+.okbox{display:flex;gap:12px;align-items:flex-start;background:var(--soft);border-radius:12px;padding:14px 16px;margin:0 0 16px;color:var(--ink)}
+.okbox svg{flex:none;margin-top:2px;color:var(--okc)}
+.warn{background:light-dark(#fff4dc,#2b230e);border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:15px}
+.ask{background:var(--soft);border-radius:12px;padding:14px 16px;margin-top:12px}
+.ask p{margin:0 0 10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+#links li{padding:14px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}
+#links .who{font-weight:600;font-size:17px;overflow-wrap:anywhere}
+#links .url{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#links .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#links .acts .btn{padding:10px 8px;font-size:14px}
+.pairs table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px;table-layout:fixed}
+.pairs th{text-align:left;font-weight:500;color:var(--mute);font-size:13px;padding:6px 8px;border-bottom:1.5px solid var(--line)}
+.pairs th:nth-child(2){width:32px}
+.pairs td{padding:8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.pairs td:nth-child(2){color:var(--mute);padding-inline:0;text-align:center}
+.redo{margin-top:22px}
+.foot{display:grid;gap:14px}
+.foot .add{margin-top:8px}
+.clear{border-top:1px solid var(--line);padding-top:14px}
+
+/* ---------- участник ---------- */
+#me{min-height:100svh;display:flex;flex-direction:column;padding-top:18px;position:relative;overflow:hidden}
+#me .bar{width:100%;max-width:720px;margin:0 auto 8px}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding-bottom:24px}
+#me .ev{margin:0;color:var(--gold);font-weight:500}
+#me h1{margin-bottom:6px}
+.oops{max-width:420px;color:#e2efe7}
+.stage{position:relative;width:min(260px,62vw);aspect-ratio:1;margin:40px 0 0}
+.gift{position:absolute;inset:0;transform-origin:50% 92%}
+.gift svg{width:100%;height:100%;overflow:visible;display:block}
+.gift.idle{animation:float 3.2s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(-1.5deg)}}
+.gift.jump{animation:jump 2s cubic-bezier(.33,.66,.4,1) both}
+@keyframes jump{
+  0%{transform:translateY(0) scale(1,1)}
+  7%{transform:translateY(0) scale(1.12,.86)}
+  18%{transform:translateY(-10%) scale(.94,1.07)}
+  29%{transform:translateY(0) scale(1.14,.85)}
+  42%{transform:translateY(-15%) scale(.92,1.09) rotate(-5deg)}
+  55%{transform:translateY(0) scale(1.16,.83)}
+  71%{transform:translateY(-20%) scale(.9,1.11) rotate(6deg)}
+  84%{transform:translateY(0) scale(1.2,.8)}
+  90%{transform:translateY(0) scale(.96,1.05) rotate(-3deg)}
+  95%{transform:translateY(0) scale(1.02,.98) rotate(3deg)}
+  100%{transform:translateY(0) scale(1,1) rotate(0)}}
+#lid{transform-box:fill-box;transform-origin:20% 100%;transition:transform .8s cubic-bezier(.25,1.5,.45,1)}
+.gift.open #lid{transform:translate(64px,-52px) rotate(30deg)}
+#glow{opacity:0;transition:opacity .6s .15s}.gift.open #glow{opacity:1}
+.confetti{position:absolute;left:50%;top:48%;width:0;height:0;pointer-events:none;z-index:2}
+.confetti i{position:absolute;left:-4px;top:-7px;width:8px;height:14px;border-radius:2px;background:var(--c);animation:pop 1.5s cubic-bezier(.12,.7,.3,1) forwards;animation-delay:var(--d)}
+.confetti i:nth-child(3n){width:10px;height:10px;border-radius:50%}
+@keyframes pop{0%{transform:translate(0,0) rotate(0) scale(.3);opacity:1}75%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1);opacity:0}}
+.readybtn{margin-top:14px;width:min(340px,100%);background:var(--gold);border-color:var(--gold);color:#3b2700;font-size:17px;min-height:60px;box-shadow:0 10px 24px #0005;animation:nudge 2.4s ease-in-out infinite}
+.readybtn:hover{background:#ffd36b;border-color:#ffd36b}
+@keyframes nudge{0%,70%,100%{transform:scale(1)}80%{transform:scale(1.04)}90%{transform:scale(.99)}}
+.tag{position:relative;background:#fff;color:#14261c;border-radius:18px;padding:34px 22px 20px;width:min(420px,100%);margin-top:-30px;box-shadow:0 18px 40px #0006;transform:translateY(40px) scale(.96);opacity:0;transition:transform .7s cubic-bezier(.2,1.3,.4,1),opacity .4s;z-index:1}
+.tag.on{transform:none;opacity:1}
+.tag::before{content:"";position:absolute;top:12px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--pine);box-shadow:inset 0 0 0 3px var(--gold)}
+.tag .lbl{font-size:15px;color:#4d6157}
+.name-big{display:block;font-size:clamp(28px,8vw,44px);line-height:1.1;color:var(--red);font-weight:800;margin:6px 0 12px;overflow-wrap:anywhere;text-wrap:balance}
+.info{list-style:none;margin:0;padding:0;text-align:left;border-top:1px solid #e3ebe6}
+.info li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 10px;padding:10px 2px;border-bottom:1px solid #e3ebe6;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s;transition-delay:calc(.45s + var(--i) * .12s)}
+.tag.on .info li{opacity:1;transform:none}
+.info svg{width:24px;height:24px;color:var(--red);margin-top:1px}
+.info small{display:block;font-size:13px;color:#4d6157}
+.info b{font-weight:500;overflow-wrap:anywhere}
+.tag .wishbtn{margin-top:16px;width:100%}
+.tabhint{margin:8px 0 0;font-size:14px;color:#4d6157}
+.tag .sh{margin:14px 0 0;font-size:14px;color:#4d6157}
+.modal{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:#03120bc4;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:20;animation:fade .3s ease-out}
+.sheet{background:#fff;color:var(--pine);border-radius:22px;padding:30px 22px 22px;width:min(380px,100%);text-align:center;box-shadow:0 24px 60px #0008;animation:rise .45s cubic-bezier(.2,1.3,.4,1)}
+.sheet p{margin:0 0 6px;color:#9a6a00;font-weight:500;font-size:15px}
+.sheet h2{display:block;font-size:24px;line-height:1.2;margin:0 0 20px;color:#0f2219}
+.sheet .langs{display:grid;gap:10px}
+.sheet .langs .btn{background:var(--pine);border-color:var(--pine);color:#fff;font-size:18px;min-height:58px}
+.sheet .langs .btn:hover{background:#14603f}
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{transform:translateY(30px) scale(.96);opacity:0}}
+@media(max-width:480px){#links .acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.add button{grid-column:1/-1}.foot .add{grid-template-columns:minmax(0,1fr)}.imp>*{flex-basis:100%}.file{width:100%}.rules{grid-template-columns:minmax(0,1fr);gap:2px}.rules dd{margin-bottom:8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="org" hidden></div>
+<main id="me" class="snow band" hidden></main>
+<noscript><p style="padding:24px">Включите JavaScript в браузере. · Увімкніть JavaScript у браузері.</p></noscript>
+
+<script id="core">
+/* Логика без интерфейса: жеребьёвка, кодирование ссылок, разбор таблиц.
+   Покрыта тестами в tests/core.test.mjs. */
+const SS = (() => {
+  const te = new TextEncoder();
+  const td = new TextDecoder('utf-8', { fatal: true });
+  const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+  const norm = s => String(s ?? '').replace(/\s+/g, ' ').trim();
+  const key = s => norm(s).toLowerCase();
+
+  /* ---- жеребьёвка ---- */
+  // p[i] — индекс получателя для Санты i. Нельзя: себе, своей «семье», взаимную пару.
+  function valid(fam, p) {
+    const n = p.length;
+    for (let i = 0; i < n; i++) {
+      const r = p[i];
+      if (r === i) return false;
+      if (fam[i] && fam[i] === fam[r]) return false;
+      if (n > 2 && p[r] === i) return false;
+    }
+    return true;
+  }
+  function feasible(people) {
+    const c = {}; let max = 0;
+    for (const x of people) { const k = key(x.f); if (k) { c[k] = (c[k] || 0) + 1; max = Math.max(max, c[k]); } }
+    return people.length >= 3 && max <= people.length / 2;
+  }
+  function draw(people, tries = 30000) {
+    if (!feasible(people)) return null;
+    const n = people.length, fam = people.map(x => key(x.f)), p = [...Array(n).keys()];
+    for (let t = 0; t < tries; t++) {
+      for (let i = n - 1; i > 0; i--) { const j = rnd(i + 1); [p[i], p[j]] = [p[j], p[i]]; }
+      if (valid(fam, p)) return p.slice();
+    }
+    return null;
+  }
+  function check(people, p) {
+    const n = people.length;
+    if (!Array.isArray(p) || p.length !== n) return false;
+    const seen = new Set(p);
+    if (seen.size !== n || p.some(x => !Number.isInteger(x) || x < 0 || x >= n)) return false;
+    return valid(people.map(x => key(x.f)), p);
+  }
+
+  /* ---- ссылки: JSON → deflate → XOR с солью → base64url ---- */
+  const FIELDS = ['santa', 'recipient', 'ev', 'budget', 'date', 'place', 'note', 'wish'];
+  const stream = seed => { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s & 255; }; };
+  const seedOf = salt => (Math.imul(salt + 1, 2654435761) ^ 0x5a17c3e1) >>> 0;
+  async function pipe(bytes, T) {
+    const s = new Blob([bytes]).stream().pipeThrough(new T('deflate-raw'));
+    return new Uint8Array(await new Response(s).arrayBuffer());
+  }
+  const b64e = u => { let s = ''; for (const b of u) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const b64d = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
+
+  async function encode(obj) {
+    let data = te.encode(JSON.stringify([1, ...FIELDS.map(k => String(obj[k] || ''))]));
+    let flag = 0;
+    if (typeof CompressionStream === 'function') {
+      try { const z = await pipe(data, CompressionStream); if (z.length < data.length) { data = z; flag = 1; } } catch (e) { /* без сжатия */ }
+    }
+    const salt = rnd(65536), ks = stream(seedOf(salt));
+    const out = new Uint8Array(data.length + 3);
+    out[0] = flag; out[1] = salt >> 8; out[2] = salt & 255;
+    for (let i = 0; i < data.length; i++) out[i + 3] = data[i] ^ ks();
+    return b64e(out);
+  }
+  async function decode(tok) {
+    tok = String(tok || '').trim();
+    if (!/^[A-Za-z0-9_-]{6,}$/.test(tok)) throw new Error('bad');
+    let u;
+    try { u = b64d(tok); } catch (e) { throw new Error('bad'); }
+    if (u.length < 4 || u[0] > 1) throw new Error('bad');
+    const ks = stream(seedOf((u[1] << 8) | u[2]));
+    let data = new Uint8Array(u.length - 3);
+    for (let i = 0; i < data.length; i++) data[i] = u[i + 3] ^ ks();
+    if (u[0] === 1) {
+      if (typeof DecompressionStream !== 'function') throw new Error('old');
+      try { data = await pipe(data, DecompressionStream); } catch (e) { throw new Error('bad'); }
+    }
+    let arr;
+    try { arr = JSON.parse(td.decode(data)); } catch (e) { throw new Error('bad'); }
+    if (!Array.isArray(arr) || arr[0] !== 1 || typeof arr[1] !== 'string' || typeof arr[2] !== 'string' || !arr[1] || !arr[2]) throw new Error('bad');
+    const o = {};
+    FIELDS.forEach((k, i) => { o[k] = typeof arr[i + 1] === 'string' ? arr[i + 1] : ''; });
+    return o;
+  }
+
+  /* ---- импорт таблицы ---- */
+  function parseDelimited(text) {
+    text = String(text ?? '').replace(/^﻿/, '');
+    const first = text.split(/\r?\n/)[0] || '';
+    const d = first.includes('\t') ? '\t' : (first.split(';').length > first.split(',').length ? ';' : ',');
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c;
+      } else if (c === '"' && cell === '') q = true;
+      else if (c === d) { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += c;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+  const NAME_RE = /^(имя|ім['’ʼ`]?я|імя|name|ф\.?\s?и\.?\s?о\.?|участник|учасник)$/i;
+  const FAM_RE = /^(семья|сім['’ʼ`]?я|родина|family|пара)$/i;
+  function rowsToPeople(rows) {
+    rows = (rows || []).map(r => (Array.isArray(r) ? r : [r]).map(c => norm(c))).filter(r => r.some(Boolean));
+    if (!rows.length) return { people: [], skipped: 0, header: false };
+    const h = rows[0].map(c => c.toLowerCase());
+    let ni = h.findIndex(c => NAME_RE.test(c));
+    const fi = h.findIndex(c => FAM_RE.test(c));
+    const header = ni >= 0 || fi >= 0;
+    if (ni < 0) ni = 0;
+    const people = []; let skipped = 0;
+    for (const r of header ? rows.slice(1) : rows) {
+      const n = (r[ni] || '').slice(0, 40), f = fi >= 0 ? (r[fi] || '').slice(0, 30) : '';
+      if (!n) { skipped++; continue; }
+      people.push({ n, f });
+    }
+    return { people, skipped, header };
+  }
+  // Книга Excel: 1) лист «участники» со списком; 2) любой лист со столбцом «Имя»;
+  // 3) иначе участники — это названия вкладок (по вкладке на человека).
+  const LIST_RE = /^(участники|учасники|participants|список)$/i;
+  const SERVICE_RE = /^(участники|учасники|participants|список|лист\s*\d*|sheet\s*\d*|аркуш\s*\d*)$/i;
+  function workbookToPeople(sheets) {
+    sheets = (sheets || []).filter(s => s && s.name != null);
+    const list = sheets.find(s => LIST_RE.test(norm(s.name)));
+    if (list) { const r = rowsToPeople(list.rows); if (r.people.length) return { ...r, source: 'list' }; }
+    for (const s of sheets) { const r = rowsToPeople(s.rows); if (r.header && r.people.length) return { ...r, source: 'columns' }; }
+    const tabs = sheets.map(s => norm(s.name)).filter(n => n && !SERVICE_RE.test(n));
+    if (tabs.length >= 2) return { people: tabs.map(n => ({ n: n.slice(0, 40), f: '' })), skipped: 0, header: false, source: 'tabs' };
+    return { ...(sheets[0] ? rowsToPeople(sheets[0].rows) : { people: [], skipped: 0, header: false }), source: 'columns' };
+  }
+  function dupes(people) {
+    const seen = new Set(), d = new Set();
+    for (const x of people) { const k = key(x.n); if (seen.has(k)) d.add(k); seen.add(k); }
+    return d;
+  }
+
+  return { draw, check, feasible, encode, decode, parseDelimited, rowsToPeople, workbookToPeople, dupes, norm, key, FIELDS };
+})();
+</script>
+
+<script>
+{
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* приватный режим */ } }
+  };
+  const safeUrl = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch (e) { return ''; } };
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const I18N = {
+    ru: {
+      brand: 'Тайный Санта', title: 'Тайный Санта для всей семьи',
+      orgLead: 'Загрузи список родственников, проведи жеребьёвку и разошли каждому личную ссылку. Каждый увидит только того, кому дарит подарок.',
+      s1: 'Правила праздника',
+      s1hint: 'Бюджет, дата, место и примечание лежат в файле rules.json рядом с сайтом. Их можно менять когда угодно, даже после рассылки: участники увидят новое при следующем открытии ссылки.',
+      rulesLoading: 'Загружаю rules.json…',
+      rulesNone: 'Файл rules.json не найден. Он появится, когда сайт будет выложен на GitHub Pages вместе с этим файлом.',
+      rulesEmpty: 'В rules.json пока всё пусто.',
+      editRules: 'Изменить на GitHub', reloadRules: 'Обновить', rulesFormat: 'Как устроен rules.json',
+      rulesFormatHint: 'Пустую строку можно оставить — тогда пункт не покажется. Для двух языков пиши {"ru": "…", "uk": "…"}.',
+      f_event: 'Название', f_budget: 'Бюджет', f_date: 'Когда', f_place: 'Где', f_note: 'Важно', f_wishlist: 'Вишлисты',
+      s2: 'Участники',
+      s2hint: 'Загрузи Excel: если у каждого своя вкладка, имена возьмутся из названий вкладок; если список на одном листе — из столбца «Имя». Потом отметь супругов одинаковым словом в поле «Семья» — они не вытянут друг друга.',
+      importFile: 'Загрузить Excel или CSV', pasteLabel: 'Вставить столбцы из Excel',
+      pastePh: 'Скопируй в Excel столбцы «Имя» и «Семья» вместе с заголовками и вставь сюда',
+      pasteBtn: 'Загрузить из вставки', impLoading: 'Читаю файл…',
+      impOk: (n, s) => `Загружено участников: ${n}.${s ? ` Пропущено строк без имени: ${s}.` : ''} Список заменён.`,
+      impTabs: n => `Участники взяты из названий вкладок: ${n}. Отметь супругов в поле «Семья». Список заменён.`,
+      impNone: 'Имён не нашлось. Нужны вкладки с именами или столбец «Имя» с заголовком в первой строке.',
+      impFail: 'Не удалось прочитать файл. Сохрани его как .xlsx или .csv и попробуй ещё раз.',
+      fName: 'Имя', fFamily: 'Семья', phFamily: 'для супругов', add: 'Добавить', remove: 'Удалить',
+      empty: 'Пока никого нет.',
+      dupErr: 'Есть одинаковые имена (отмечены точкой). Добавь уточнение, например «Оля Иванова» и «Оля Петрова».',
+      s3: 'Жеребьёвка и ссылки', drawBtn: 'Провести жеребьёвку', drawing: 'Провожу…',
+      needMore: 'Нужно хотя бы 3 участника.',
+      impossible: 'Не получается распределить пары: слишком много людей с одной отметкой «Семья». Проверь отметки.',
+      checkFail: 'Проверка не прошла. Попробуй провести жеребьёвку ещё раз.',
+      checkOk: n => `Проверено: ${n} участников, у каждого ровно 1 получатель и 1 Санта, никто не дарит себе и своей семье, взаимных пар нет, все ссылки открываются.`,
+      stale: 'После жеребьёвки изменился список участников или отметки «Семья». Ссылки ниже — по старому списку. Чтобы учесть изменения, проведи жеребьёвку заново.',
+      showPairs: 'Показать пары', hidePairs: 'Скрыть пары',
+      pairsWarn: 'Ты тоже участник: в таблице увидишь, кто дарит тебе. Показать пары?',
+      yesShow: 'Да, показать', cancel: 'Отмена', thSanta: 'Санта', thRcp: 'дарит',
+      linksTitle: 'Ссылки для рассылки',
+      linksHint: 'Отправь каждому его ссылку. По ссылке не видно, кому он дарит, — имя появится, только когда человек откроет подарок.',
+      copy: 'Копировать', copied: 'Скопировано', copyFail: 'Не вышло — выдели вручную', copyAll: 'Скопировать все ссылки',
+      redrawBtn: 'Провести жеребьёвку заново',
+      redrawWarn: 'У всех будут новые пары. Старые ссылки продолжат показывать старый результат — разошли новые и попроси удалить старые.',
+      yesRedraw: 'Да, заново',
+      msg: (n, u, ev) => `Привет, ${n}! Тайный Санта${ev ? ` «${ev}»` : ''}: открой ссылку и узнай, кому ты даришь подарок. Ссылка только для тебя.${u ? ' ' + u : ''}`,
+      haveLink: 'У меня есть ссылка участника', codeLabel: 'Вставь ссылку целиком', open: 'Открыть',
+      badCode: 'Ссылка не распознана. Скопируй её целиком.',
+      clearAll: 'Очистить всё',
+      clearWarn: 'Удалить участников и результаты жеребьёвки с этого устройства? Разосланные ссылки продолжат работать.',
+      yesClear: 'Да, удалить',
+      hello: n => `Привет, ${n}!`, ready: 'Готов узнать, кому даришь?',
+      youGift: 'Ты даришь подарок', openWish: 'Открыть вишлисты', tabHint: n => `Ищи вкладку «${n}»`,
+      secret: 'Никому не говори — это секрет! Ссылку можно открыть ещё раз в любой момент.',
+      oops: 'Упс!', loading: 'Открываю…',
+      badLink: 'Эта ссылка повреждена или скопирована не полностью. Попроси у организатора ссылку ещё раз.',
+      oldBrowser: 'Браузер слишком старый, чтобы открыть эту ссылку. Обнови его или открой ссылку в Chrome или Safari.'
+    },
+    uk: {
+      brand: 'Таємний Санта', title: 'Таємний Санта для всієї родини',
+      orgLead: 'Завантаж список родичів, проведи жеребкування й розішли кожному особисте посилання. Кожен побачить лише того, кому дарує подарунок.',
+      s1: 'Правила свята',
+      s1hint: 'Бюджет, дата, місце й примітка лежать у файлі rules.json поруч із сайтом. Їх можна змінювати будь-коли, навіть після розсилки: учасники побачать нове під час наступного відкриття посилання.',
+      rulesLoading: 'Завантажую rules.json…',
+      rulesNone: 'Файл rules.json не знайдено. Він з’явиться, коли сайт буде викладено на GitHub Pages разом із цим файлом.',
+      rulesEmpty: 'У rules.json поки все порожнє.',
+      editRules: 'Змінити на GitHub', reloadRules: 'Оновити', rulesFormat: 'Як влаштований rules.json',
+      rulesFormatHint: 'Порожній рядок можна залишити — тоді пункт не показується. Для двох мов пиши {"ru": "…", "uk": "…"}.',
+      f_event: 'Назва', f_budget: 'Бюджет', f_date: 'Коли', f_place: 'Де', f_note: 'Важливо', f_wishlist: 'Вішлісти',
+      s2: 'Учасники',
+      s2hint: 'Завантаж Excel: якщо в кожного своя вкладка, імена візьмуться з назв вкладок; якщо список на одному аркуші — зі стовпця «Ім’я». Потім познач подружжя однаковим словом у полі «Сім’я» — вони не витягнуть одне одного.',
+      importFile: 'Завантажити Excel або CSV', pasteLabel: 'Вставити стовпці з Excel',
+      pastePh: 'Скопіюй в Excel стовпці «Ім’я» і «Сім’я» разом із заголовками та встав сюди',
+      pasteBtn: 'Завантажити зі вставки', impLoading: 'Читаю файл…',
+      impOk: (n, s) => `Завантажено учасників: ${n}.${s ? ` Пропущено рядків без імені: ${s}.` : ''} Список замінено.`,
+      impTabs: n => `Учасників узято з назв вкладок: ${n}. Познач подружжя в полі «Сім’я». Список замінено.`,
+      impNone: 'Імен не знайшлося. Потрібні вкладки з іменами або стовпець «Ім’я» із заголовком у першому рядку.',
+      impFail: 'Не вдалося прочитати файл. Збережи його як .xlsx або .csv і спробуй ще раз.',
+      fName: 'Ім’я', fFamily: 'Сім’я', phFamily: 'для подружжя', add: 'Додати', remove: 'Видалити',
+      empty: 'Поки нікого немає.',
+      dupErr: 'Є однакові імена (позначені крапкою). Додай уточнення, наприклад «Оля Іванова» і «Оля Петрова».',
+      s3: 'Жеребкування і посилання', drawBtn: 'Провести жеребкування', drawing: 'Проводжу…',
+      needMore: 'Потрібно щонайменше 3 учасники.',
+      impossible: 'Не вдається розподілити пари: забагато людей з однаковою позначкою «Сім’я». Перевір позначки.',
+      checkFail: 'Перевірка не пройшла. Спробуй провести жеребкування ще раз.',
+      checkOk: n => `Перевірено: ${n} учасників, у кожного рівно 1 отримувач і 1 Санта, ніхто не дарує собі й своїй сім’ї, взаємних пар немає, усі посилання відкриваються.`,
+      stale: 'Після жеребкування змінився список учасників або позначки «Сім’я». Посилання нижче — за старим списком. Щоб урахувати зміни, проведи жеребкування заново.',
+      showPairs: 'Показати пари', hidePairs: 'Сховати пари',
+      pairsWarn: 'Ти теж учасник: у таблиці побачиш, хто дарує тобі. Показати пари?',
+      yesShow: 'Так, показати', cancel: 'Скасувати', thSanta: 'Санта', thRcp: 'дарує',
+      linksTitle: 'Посилання для розсилки',
+      linksHint: 'Надішли кожному його посилання. З посилання не видно, кому він дарує, — ім’я з’явиться, лише коли людина відкриє подарунок.',
+      copy: 'Копіювати', copied: 'Скопійовано', copyFail: 'Не вийшло — виділи вручну', copyAll: 'Скопіювати всі посилання',
+      redrawBtn: 'Провести жеребкування заново',
+      redrawWarn: 'У всіх будуть нові пари. Старі посилання й далі показуватимуть старий результат — розішли нові й попроси видалити старі.',
+      yesRedraw: 'Так, заново',
+      msg: (n, u, ev) => `Привіт, ${n}! Таємний Санта${ev ? ` «${ev}»` : ''}: відкрий посилання й дізнайся, кому ти даруєш подарунок. Посилання лише для тебе.${u ? ' ' + u : ''}`,
+      haveLink: 'У мене є посилання учасника', codeLabel: 'Встав посилання повністю', open: 'Відкрити',
+      badCode: 'Посилання не розпізнано. Скопіюй його повністю.',
+      clearAll: 'Очистити все',
+      clearWarn: 'Видалити учасників і результати жеребкування з цього пристрою? Розіслані посилання й далі працюватимуть.',
+      yesClear: 'Так, видалити',
+      hello: n => `Привіт, ${n}!`, ready: 'Готовий дізнатися, кому даруєш?',
+      youGift: 'Ти даруєш подарунок', openWish: 'Відкрити вішлісти', tabHint: n => `Шукай вкладку «${n}»`,
+      secret: 'Нікому не кажи — це секрет! Посилання можна відкрити ще раз будь-коли.',
+      oops: 'Ой!', loading: 'Відкриваю…',
+      badLink: 'Це посилання пошкоджене або скопійоване не повністю. Попроси в організатора посилання ще раз.',
+      oldBrowser: 'Браузер застарий, щоб відкрити це посилання. Онови його або відкрий посилання в Chrome чи Safari.'
+    }
+  };
+
+  /* ---------- правила из rules.json ---------- */
+  const RULE_KEYS = ['event', 'budget', 'date', 'place', 'note', 'wishlist'];
+  const LINK_KEY = { event: 'ev', budget: 'budget', date: 'date', place: 'place', note: 'note', wishlist: 'wish' };
+  const ruleVal = (rules, k, lang) => {
+    let v = rules ? rules[k] : '';
+    if (v && typeof v === 'object') v = v[lang] || v.ru || v.uk || '';
+    return typeof v === 'string' ? v.trim().slice(0, 300) : '';
+  };
+  let rulesP = null;
+  const loadRules = (fresh = false) => {
+    if (fresh || !rulesP) rulesP = (async () => {
+      try {
+        const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000);
+        const r = await fetch('rules.json?v=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
+        clearTimeout(t);
+        if (!r.ok) return null;
+        const j = await r.json();
+        return j && typeof j === 'object' && !Array.isArray(j) ? j : null;
+      } catch (e) { return null; }
+    })();
+    return rulesP;
+  };
+  const editUrl = () => {
+    const m = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
+    if (!m) return '';
+    const seg = location.pathname.split('/').filter(Boolean)[0];
+    const repo = seg && !/\.html?$/i.test(seg) ? seg : `${m[1]}.github.io`;
+    return `https://github.com/${m[1]}/${repo}/edit/main/rules.json`;
+  };
+
+  /* ---------- состояние организатора ---------- */
+  const blank = () => ({ people: [], result: null });
+  let S = Object.assign(blank(), LS.get('ss-state', {}));
+  if (!Array.isArray(S.people)) S.people = [];
+  const save = () => LS.set('ss-state', { people: S.people, result: S.result });
+  const sig = () => JSON.stringify(S.people);
+  const pick = l => (l === 'uk' || l === 'ru') ? l : null;
+  let orgLang = pick(LS.get('ss-lang', null)) || (/^uk/i.test(navigator.language || '') ? 'uk' : 'ru');
+  let pLang = pick(LS.get('ss-plang', null)) || orgLang;
+  let pairsOpen = false;
+
+  const GIFT = `<svg viewBox="0 0 240 240" aria-hidden="true"><defs><radialGradient id="gl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient><linearGradient id="rb" x1="0" x2="1"><stop offset="0" stop-color="#e23447"/><stop offset=".7" stop-color="#d22a3d"/><stop offset="1" stop-color="#9e1b2b"/></linearGradient><linearGradient id="gd" x1="0" x2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#d9962a"/></linearGradient></defs><ellipse cx="120" cy="222" rx="88" ry="10" fill="#000" opacity=".28"/><circle id="glow" cx="120" cy="105" r="95" fill="url(#gl)"/><rect x="40" y="112" width="160" height="106" rx="6" fill="url(#rb)"/><rect x="40" y="112" width="160" height="10" fill="#000" opacity=".18"/><rect x="107" y="112" width="26" height="106" fill="url(#gd)"/><rect x="40" y="112" width="3" height="106" fill="#fff" opacity=".25"/><g id="lid"><rect x="30" y="86" width="180" height="32" rx="6" fill="url(#rb)"/><rect x="30" y="86" width="180" height="4" rx="2" fill="#fff" opacity=".3"/><rect x="105" y="86" width="30" height="32" fill="url(#gd)"/><ellipse cx="94" cy="72" rx="28" ry="14" transform="rotate(-22 94 72)" fill="none" stroke="url(#gd)" stroke-width="10"/><ellipse cx="146" cy="72" rx="28" ry="14" transform="rotate(22 146 72)" fill="none" stroke="url(#gd)" stroke-width="10"/><circle cx="120" cy="82" r="11" fill="#e8a93a"/><circle cx="116" cy="78" r="3" fill="#fff" opacity=".5"/></g></svg>`;
+  const CHECK = `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor" opacity=".15"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const ICON = {
+    budget: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3 7.5h15a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7.5Zm0 0L15.5 4l1.2 3.5M16 13.8h.01"/></svg>',
+    date: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    place: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3" fill="currentColor"/></svg>',
+    note: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5v5.5M12 16.2h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+  };
+  const langSwitch = (cur, scope) => `<div class="lang" role="group" aria-label="Язык · Мова">${['ru', 'uk'].map(l => `<button type="button" data-lang="${l}" data-scope="${scope}" aria-pressed="${cur === l}">${l === 'ru' ? 'RU' : 'UA'}</button>`).join('')}</div>`;
+
+  /* ================= организатор ================= */
+  function renderOrg() {
+    const T = I18N[orgLang];
+    document.documentElement.lang = orgLang;
+    document.title = T.brand;
+    $('#org').innerHTML = `
+      <header class="band snow top"><div class="wrap">
+        <div class="bar"><span class="brand">${T.brand}</span>${langSwitch(orgLang, 'org')}</div>
+        <h1>${T.title}</h1><p class="lead">${T.orgLead}</p>
+      </div></header>
+      <main class="band"><div class="wrap">
+        <section>
+          <h2><span class="num">1</span>${T.s1}</h2><p class="hint">${T.s1hint}</p>
+          <div id="rulesBox"><p class="hint">${T.rulesLoading}</p></div>
+        </section>
+        <section>
+          <h2><span class="num">2</span>${T.s2} <span class="chip" id="cnt"></span></h2><p class="hint">${T.s2hint}</p>
+          <div class="imp">
+            <label class="btn file primary"><input type="file" id="file" accept=".xlsx,.xls,.ods,.csv,.tsv,.txt">${T.importFile}</label>
+            <details id="pasteBox"><summary>${T.pasteLabel}</summary>
+              <textarea id="paste" placeholder="${esc(T.pastePh)}"></textarea>
+              <button type="button" id="pasteBtn" class="btn">${T.pasteBtn}</button>
+            </details>
+          </div>
+          <p id="impMsg" class="msg" role="status"></p>
+          <form id="add" class="add" autocomplete="off">
+            <label>${T.fName}<input type="text" id="pn" maxlength="40" autocomplete="off"></label>
+            <label>${T.fFamily}<input type="text" id="pf" maxlength="30" placeholder="${esc(T.phFamily)}" autocomplete="off"></label>
+            <button type="submit" class="btn">${T.add}</button>
+          </form>
+          <ul id="list"></ul>
+          <p id="dupMsg" class="err"></p>
+        </section>
+        <section>
+          <h2><span class="num">3</span>${T.s3}</h2>
+          <div id="drawZone"></div>
+        </section>
+        <section class="foot">
+          <details><summary>${T.haveLink}</summary>
+            <form id="codef" class="add"><label>${T.codeLabel}<input type="text" id="code" autocomplete="off"></label><button class="btn primary" type="submit">${T.open}</button></form>
+            <p id="codeErr" class="err" role="alert"></p>
+          </details>
+          <div class="clear"><button type="button" id="clear" class="btn ghost">${T.clearAll}</button><div id="clearAsk"></div></div>
+        </section>
+      </div></main>`;
+    renderList();
+    renderDraw();
+    loadRules().then(renderRules);
+  }
+
+  function renderRules(rules) {
+    const T = I18N[orgLang], box = $('#rulesBox');
+    if (!box) return;
+    const edit = editUrl();
+    const example = JSON.stringify({ event: 'Новый год у бабушки', budget: 'до 500 грн', date: { ru: '31 декабря, 18:00', uk: '31 грудня, 18:00' }, place: 'У бабушки', note: '', wishlist: 'https://docs.google.com/spreadsheets/d/…' }, null, 2);
+    let body;
+    if (!rules) body = `<p class="warn">${T.rulesNone}</p>`;
+    else {
+      const rows = RULE_KEYS.map(k => [k, ruleVal(rules, k, orgLang)]).filter(r => r[1]);
+      body = rows.length
+        ? `<dl class="rules">${rows.map(([k, v]) => `<dt>${T['f_' + k]}</dt><dd>${k === 'wishlist' && safeUrl(v) ? `<a href="${esc(safeUrl(v))}" target="_blank" rel="noopener">${esc(v)}</a>` : esc(v)}</dd>`).join('')}</dl>`
+        : `<p class="warn">${T.rulesEmpty}</p>`;
+    }
+    box.innerHTML = `${body}
+      <div class="acts">${edit ? `<a class="btn primary" href="${esc(edit)}" target="_blank" rel="noopener">${T.editRules}</a>` : ''}<button type="button" id="reloadRules" class="btn">${T.reloadRules}</button></div>
+      <details style="margin-top:10px"><summary>${T.rulesFormat}</summary><p class="hint" style="margin:6px 0 0">${T.rulesFormatHint}</p><pre>${esc(example)}</pre></details>`;
+  }
+
+  function renderList() {
+    const T = I18N[orgLang], d = SS.dupes(S.people);
+    $('#cnt').textContent = S.people.length || '';
+    $('#cnt').hidden = !S.people.length;
+    $('#list').innerHTML = S.people.length
+      ? S.people.map((p, i) => `<li class="${d.has(SS.key(p.n)) ? 'dup' : ''}"><span class="n">${esc(p.n)}</span><input type="text" class="fam" data-fam="${i}" value="${esc(p.f)}" placeholder="${esc(T.fFamily)}" aria-label="${esc(T.fFamily + ': ' + p.n)}" maxlength="30" autocomplete="off"><button type="button" class="x" data-del="${i}" aria-label="${esc(T.remove + ': ' + p.n)}">×</button></li>`).join('')
+      : `<li class="empty">${T.empty}</li>`;
+    $('#dupMsg').textContent = d.size ? T.dupErr : '';
+  }
+
+  function renderDraw() {
+    const T = I18N[orgLang], r = S.result, z = $('#drawZone');
+    if (!r) {
+      z.innerHTML = `<button type="button" id="draw" class="btn primary big">${T.drawBtn}</button><p id="drawErr" class="err" role="alert"></p>`;
+      return;
+    }
+    const sorted = r.pairs.slice().sort((a, b) => a[0].localeCompare(b[0], orgLang));
+    z.innerHTML = `
+      ${r.sig !== sig() ? `<p class="warn">${T.stale}</p>` : ''}
+      <div class="okbox">${CHECK}<span>${T.checkOk(r.pairs.length)}</span></div>
+      <div class="pairs">
+        <button type="button" id="pairsBtn" class="btn">${pairsOpen ? T.hidePairs : T.showPairs}</button>
+        <div id="pairsAsk"></div>
+        ${pairsOpen ? `<table><thead><tr><th>${T.thSanta}</th><th></th><th>${T.thRcp}</th></tr></thead><tbody>${sorted.map(p => `<tr><td>${esc(p[0])}</td><td>→</td><td>${esc(p[1])}</td></tr>`).join('')}</tbody></table>` : ''}
+      </div>
+      <h3>${T.linksTitle}</h3><p class="hint">${T.linksHint}</p>
+      <ul id="links">${r.links.map((l, i) => {
+        const m = T.msg(l.n, l.u, r.ev), mNoUrl = T.msg(l.n, '', r.ev);
+        return `<li><div class="who">${esc(l.n)}</div><div class="url">${esc(l.u)}</div><div class="acts">
+          <button type="button" class="btn" data-copy="${i}">${T.copy}</button>
+          <a class="btn" target="_blank" rel="noopener" href="https://t.me/share/url?url=${encodeURIComponent(l.u)}&amp;text=${encodeURIComponent(mNoUrl)}">Telegram</a>
+          <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(m)}">WhatsApp</a>
+          <a class="btn" href="viber://forward?text=${encodeURIComponent(m)}">Viber</a>
+        </div></li>`;
+      }).join('')}</ul>
+      <div class="acts" style="margin-top:16px"><button type="button" id="copyAll" class="btn">${T.copyAll}</button></div>
+      <div class="redo"><button type="button" id="redraw" class="btn ghost">${T.redrawBtn}</button><div id="redrawAsk"></div><p id="drawErr" class="err" role="alert"></p></div>`;
+  }
+
+  function ask(hostId, text, yes, onYes) {
+    const T = I18N[orgLang], h = $('#' + hostId);
+    h.innerHTML = `<div class="ask" role="alertdialog" aria-live="polite"><p>${text}</p><div class="acts"><button type="button" class="btn primary" data-yes>${yes}</button><button type="button" class="btn" data-no>${T.cancel}</button></div></div>`;
+    h.querySelector('[data-yes]').onclick = () => { h.innerHTML = ''; onYes(); };
+    h.querySelector('[data-no]').onclick = () => { h.innerHTML = ''; };
+    h.querySelector('[data-no]').focus();
+  }
+
+  async function doDraw() {
+    const T = I18N[orgLang], err = () => $('#drawErr'), P = S.people;
+    err().textContent = '';
+    if (P.length < 3) { err().textContent = T.needMore; return; }
+    if (SS.dupes(P).size) { err().textContent = T.dupErr; return; }
+    const perm = SS.draw(P);
+    if (!perm) { err().textContent = T.impossible; return; }
+    const btn = $('#draw') || $('#redraw');
+    if (btn) { btn.disabled = true; btn.textContent = T.drawing; }
+    // снимок правил кладётся в ссылку как запасной вариант, если rules.json не загрузится
+    const rules = await loadRules(true), snap = {};
+    RULE_KEYS.forEach(k => { snap[LINK_KEY[k]] = ruleVal(rules, k, orgLang); });
+    snap.wish = safeUrl(snap.wish);
+    const base = location.href.split('#')[0];
+    const pairs = P.map((p, i) => [p.n, P[perm[i]].n]);
+    let ok = SS.check(P, perm);
+    const links = [];
+    for (const [santa, recipient] of pairs) {
+      const tok = await SS.encode({ santa, recipient, ...snap });
+      try { const d = await SS.decode(tok); if (d.santa !== santa || d.recipient !== recipient) ok = false; } catch (e) { ok = false; }
+      links.push({ n: santa, u: base + '#' + tok });
+    }
+    if (!ok) { renderDraw(); err().textContent = T.checkFail; return; }
+    S.result = { pairs, links, sig: sig(), ev: snap.ev, at: Date.now() };
+    pairsOpen = false;
+    save();
+    renderDraw();
+    $('#drawZone').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  async function copyText(text, btn) {
+    const T = I18N[orgLang];
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;top:0';
+        document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove();
+      } catch (e2) { /* ничего */ }
+    }
+    const old = btn.textContent;
+    btn.textContent = ok ? T.copied : T.copyFail;
+    btn.classList.toggle('done', ok);
+    setTimeout(() => { btn.textContent = old; btn.classList.remove('done'); }, 1600);
+  }
+
+  let xlsxP = null;
+  const loadXLSX = () => xlsxP || (xlsxP = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.onload = () => (window.XLSX ? res(window.XLSX) : rej(new Error('xlsx')));
+    s.onerror = () => { xlsxP = null; rej(new Error('xlsx')); };
+    document.head.appendChild(s);
+  }));
+
+  function applyImport(res) {
+    const T = I18N[orgLang], { people, skipped, source } = res;
+    if (!people.length) { const m = $('#impMsg'); m.textContent = T.impNone; m.className = 'msg err'; return; }
+    S.people = people; save();
+    renderList(); renderDraw();
+    const m = $('#impMsg');
+    m.textContent = source === 'tabs' ? T.impTabs(people.length) : T.impOk(people.length, skipped);
+    m.className = 'msg ok';
+  }
+  async function importFile(f) {
+    const T = I18N[orgLang], m = $('#impMsg');
+    m.className = 'msg'; m.textContent = T.impLoading;
+    try {
+      if (/\.(xlsx|xls|ods)$/i.test(f.name)) {
+        const X = await loadXLSX();
+        const wb = X.read(await f.arrayBuffer(), { type: 'array' });
+        applyImport(SS.workbookToPeople(wb.SheetNames.map(name => ({ name, rows: X.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '', raw: false }) }))));
+      } else applyImport(SS.rowsToPeople(SS.parseDelimited(await f.text())));
+    } catch (e) { m.textContent = T.impFail; m.className = 'msg err'; }
+  }
+
+  /* ================= участник ================= */
+  // stage: 'lang' (окно выбора языка) → 'ready' (кнопка) → 'anim' (прыжки) → 'open'
+  let data = null, liveRules = null, stage = 'lang';
+
+  function view() {
+    // правила из rules.json главнее снимка в ссылке
+    const get = k => liveRules ? ruleVal(liveRules, k, pLang) : (data[LINK_KEY[k]] || '');
+    return { ev: get('event'), budget: get('budget'), date: get('date'), place: get('place'), note: get('note'), wish: safeUrl(get('wishlist')) };
+  }
+
+  function renderMe() {
+    const P = I18N[pLang];
+    document.documentElement.lang = pLang;
+    const bar = `<div class="bar"><span class="brand">${P.brand}</span>${stage === 'lang' ? '' : langSwitch(pLang, 'p')}</div>`;
+    const modal = stage === 'lang' ? `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="sheet">
+        <p>Тайный Санта · Таємний Санта</p>
+        <h2 id="mTitle">Выбери язык<br>Обери мову</h2>
+        <div class="langs"><button type="button" class="btn big" data-plang="ru">Русский</button><button type="button" class="btn big" data-plang="uk">Українська</button></div>
+      </div></div>` : '';
+    if (!data) { $('#me').innerHTML = `${bar}<div class="center"><p class="sub">${P.loading}</p></div>${modal}`; focusModal(); return; }
+    if (data.err) {
+      document.title = P.brand;
+      $('#me').innerHTML = `${bar}<div class="center"><h1>${P.oops}</h1><p class="oops">${data.err === 'old' ? P.oldBrowser : P.badLink}</p></div>${modal}`;
+      focusModal(); return;
+    }
+    document.title = `${P.brand} · ${data.santa}`;
+    const v = view(), open = stage === 'open';
+    const rows = [['budget', P.budget || I18N[pLang].f_budget, v.budget], ['date', I18N[pLang].f_date, v.date], ['place', I18N[pLang].f_place, v.place], ['note', I18N[pLang].f_note, v.note]].filter(r => r[2]);
+    $('#me').innerHTML = `${bar}<div class="center">
+      ${v.ev ? `<p class="ev">${esc(v.ev)}</p>` : ''}
+      <h1>${esc(P.hello(data.santa))}</h1>
+      <div class="stage">
+        <div id="gift" class="gift ${open ? 'open' : stage === 'anim' ? 'jump' : 'idle'}">${GIFT}</div>
+        <div id="confetti" class="confetti"></div>
+      </div>
+      <button type="button" id="ready" class="btn big readybtn"${stage === 'ready' ? '' : ' hidden'}>${P.ready}</button>
+      <div id="tag" class="tag${open ? ' on' : ''}"${open ? '' : ' hidden'} aria-live="polite">
+        <span class="lbl">${P.youGift}</span>
+        <strong class="name-big">${esc(data.recipient)}</strong>
+        ${rows.length ? `<ul class="info">${rows.map((r, i) => `<li style="--i:${i}">${ICON[r[0]]}<span><small>${esc(r[1])}</small><b>${esc(r[2])}</b></span></li>`).join('')}</ul>` : ''}
+        ${v.wish ? `<a class="btn primary wishbtn" href="${esc(v.wish)}" target="_blank" rel="noopener noreferrer">${P.openWish}</a><p class="tabhint">${esc(P.tabHint(data.recipient))}</p>` : ''}
+        <p class="sh">${P.secret}</p>
+      </div>
+    </div>${modal}`;
+    focusModal();
+  }
+  function focusModal() { const b = document.querySelector('.modal [data-plang]'); if (b) b.focus(); }
+
+  function confetti() {
+    const box = $('#confetti');
+    if (!box || reduced()) return;
+    const colors = ['#f3b53f', '#ffffff', '#d22a3d', '#7fd6a8', '#ffd36b', '#ff8a96'];
+    let html = '';
+    for (let i = 0; i < 36; i++) {
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.5, d = 110 + Math.random() * 150;
+      const x = Math.cos(a) * d, y = Math.sin(a) * d + 90 + Math.random() * 60;
+      html += `<i style="--x:${x.toFixed(0)}px;--y:${y.toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg;--c:${colors[i % colors.length]};--d:${(Math.random() * 0.12).toFixed(2)}s"></i>`;
+    }
+    box.innerHTML = html;
+  }
+
+  function reveal() {
+    if (stage !== 'ready') return;
+    stage = 'anim';
+    $('#ready').hidden = true;
+    const gift = $('#gift');
+    const finish = () => {
+      if (stage === 'open') return;
+      stage = 'open';
+      const g = $('#gift');
+      g.classList.remove('jump', 'idle');
+      g.classList.add('open');
+      confetti();
+      const tag = $('#tag');
+      setTimeout(() => {
+        tag.hidden = false;
+        requestAnimationFrame(() => requestAnimationFrame(() => tag.classList.add('on')));
+      }, reduced() ? 0 : 420);
+    };
+    if (reduced()) { finish(); return; }
+    gift.classList.remove('idle');
+    void gift.offsetWidth;
+    gift.classList.add('jump');
+    gift.addEventListener('animationend', e => { if (e.animationName === 'jump') finish(); }, { once: true });
+    setTimeout(finish, 2600); // на случай, если animationend не придёт
+  }
+
+  /* ================= маршрут ================= */
+  async function route() {
+    const h = location.hash.slice(1);
+    if (!h) { $('#me').hidden = true; $('#org').hidden = false; renderOrg(); return; }
+    $('#org').hidden = true; $('#me').hidden = false;
+    data = null; liveRules = null; stage = 'lang';
+    renderMe();
+    let tok = h; try { tok = decodeURIComponent(h); } catch (e) { /* как есть */ }
+    const [d, rules] = await Promise.all([
+      SS.decode(tok).catch(e => ({ err: e.message === 'old' ? 'old' : 'bad' })),
+      loadRules(true)
+    ]);
+    data = d; liveRules = rules;
+    renderMe();
+  }
+
+  /* ================= события ================= */
+  document.addEventListener('click', e => {
+    const T = I18N[orgLang], el = e.target.closest('button,a');
+    if (!el) return;
+    if (el.dataset.lang) {
+      if (el.dataset.scope === 'org') { orgLang = el.dataset.lang; LS.set('ss-lang', orgLang); renderOrg(); }
+      else { pLang = el.dataset.lang; LS.set('ss-plang', pLang); if (stage === 'anim') stage = 'open'; renderMe(); }
+      return;
+    }
+    if (el.dataset.plang) { pLang = el.dataset.plang; LS.set('ss-plang', pLang); stage = 'ready'; renderMe(); const r = $('#ready'); if (r) r.focus(); return; }
+    if (el.dataset.del != null) { S.people.splice(+el.dataset.del, 1); save(); renderList(); renderDraw(); return; }
+    if (el.dataset.copy != null && S.result) { const l = S.result.links[+el.dataset.copy]; copyText(T.msg(l.n, l.u, S.result.ev), el); return; }
+    switch (el.id) {
+      case 'ready': reveal(); break;
+      case 'reloadRules': $('#rulesBox').innerHTML = `<p class="hint">${T.rulesLoading}</p>`; loadRules(true).then(renderRules); break;
+      case 'pasteBtn': applyImport(SS.rowsToPeople(SS.parseDelimited($('#paste').value))); break;
+      case 'draw': doDraw(); break;
+      case 'redraw': ask('redrawAsk', T.redrawWarn, T.yesRedraw, doDraw); break;
+      case 'pairsBtn':
+        if (pairsOpen) { pairsOpen = false; renderDraw(); }
+        else ask('pairsAsk', T.pairsWarn, T.yesShow, () => { pairsOpen = true; renderDraw(); });
+        break;
+      case 'copyAll': copyText(S.result.links.map(l => `${l.n}: ${l.u}`).join('\n'), el); break;
+      case 'clear': ask('clearAsk', T.clearWarn, T.yesClear, () => { S = blank(); pairsOpen = false; save(); renderOrg(); }); break;
+    }
+  });
+  document.addEventListener('input', e => {
+    const fi = e.target.dataset && e.target.dataset.fam;
+    if (fi != null && S.people[+fi]) {
+      S.people[+fi].f = SS.norm(e.target.value).slice(0, 30);
+      save();
+      if (S.result) renderDraw();
+    }
+  });
+  document.addEventListener('change', e => { if (e.target.id === 'file' && e.target.files[0]) { importFile(e.target.files[0]); e.target.value = ''; } });
+  document.addEventListener('submit', async e => {
+    e.preventDefault();
+    const T = I18N[orgLang];
+    if (e.target.id === 'add') {
+      const n = SS.norm($('#pn').value).slice(0, 40), f = SS.norm($('#pf').value).slice(0, 30);
+      if (!n) { $('#pn').focus(); return; }
+      S.people.push({ n, f }); save();
+      $('#pn').value = ''; $('#pf').value = '';
+      renderList(); renderDraw(); $('#pn').focus();
+    }
+    if (e.target.id === 'codef') {
+      const raw = $('#code').value.trim(), tok = (raw.includes('#') ? raw.slice(raw.lastIndexOf('#') + 1) : raw).trim();
+      try { await SS.decode(tok); $('#codeErr').textContent = ''; location.hash = tok; }
+      catch (err) { $('#codeErr').textContent = T.badCode; }
+    }
+  });
+  addEventListener('hashchange', route);
+  route();
+}
+</script>
+</body>
+</html>
